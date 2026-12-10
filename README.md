@@ -97,19 +97,46 @@ python .\run_experiments.py --output results/smoke --train-samples 600 --test-sa
 
 Exports contain full measured JSON records, a comparison CSV and six PNG charts. NumPy arrays, source indices, per-query extrema/contrasts, predictions and per-seed metrics are retained. JSON represents non-finite contrast as the string `"Infinity"` instead of invalid JSON numbers.
 
-The recorded 5,000/1,000 MNIST experiment produced:
+## Results
 
-| Condition | Distance CV | k-NN test accuracy |
-| --- | ---: | ---: |
-| Original 784 | 0.14191 | 94.30% |
-| Irrelevant 1024 | 0.10082 | 93.53% |
-| Irrelevant 1568 | 0.06199 | 92.10% |
-| Irrelevant 2352 | 0.04044 | 90.47% |
-| Standardized | 0.44540 | 90.50% |
-| PCA 16 | 0.21153 | 94.00% |
-| PCA 32 | 0.17719 | 95.20% |
+### Full MNIST benchmark
 
-See [comparison.csv](results/mnist/comparison.csv) and [results.json](results/mnist/results.json). These results concern a fixed MNIST subset and protocol. Adding irrelevant features reduced distance variability and accuracy in this run; PCA 32 improved subset accuracy. The measurements do not establish that accuracy must decrease whenever dimension increases.
+Euclidean 5-NN correctly classified **9,688 of 10,000 official test images (96.88%)** using all 60,000 training images and the original 784 pixel features. [Baseline export](results/mnist/baseline.json)
+
+### MNIST feature comparison
+
+The stratified subset used 5,000 training images and 1,000 test images. Rows with added noise report the mean across three seeds. Distance CV is the coefficient of variation of Euclidean distances.
+
+| Condition | Features | Distance CV | Mean relative contrast | k-NN test accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| Original pixels | 784 | 0.14191 | 2.3140 | 94.30% |
+| Pixels + noise | 1,024 | 0.10082 | 0.9820 | 93.53% |
+| Pixels + noise | 1,568 | 0.06200 | 0.4895 | 92.10% |
+| Pixels + noise | 2,352 | 0.04044 | 0.2950 | 90.47% |
+| Standardized pixels | 784 | 0.44540 | 13.2200 | 90.50% |
+| PCA | 16 | 0.21153 | 5.9925 | 94.00% |
+| PCA | 32 | 0.17719 | 4.2242 | **95.20%** |
+
+Adding 1,568 noise features lowered distance CV from 0.14191 to 0.04044 and test accuracy by 3.83 percentage points. PCA with 32 components had the highest accuracy on this subset, 0.90 percentage points above the original pixels. [Comparison CSV](results/mnist/comparison.csv) · [Full experiment export](results/mnist/results.json)
+
+![Distance CV decreases from 0.142 to 0.040 as noise features are added](results/mnist/02-distance-concentration.png)
+
+![Held-out k-NN accuracy across pixel, noise, standardization, and PCA conditions](results/mnist/04-classification-performance.png)
+
+### Synthetic validation
+
+With 2,000 pairs of independent uniform random vectors per dimension, the measured squared-distance CV decreased from 0.82169 at 2 dimensions to 0.07393 at 256, following the theoretical curve.
+
+| Dimensions | Measured squared-distance CV | Theoretical squared-distance CV |
+| ---: | ---: | ---: |
+| 2 | 0.82169 | 0.83666 |
+| 4 | 0.59660 | 0.59161 |
+| 8 | 0.42724 | 0.41833 |
+| 16 | 0.29063 | 0.29580 |
+| 32 | 0.20840 | 0.20917 |
+| 64 | 0.15051 | 0.14790 |
+| 128 | 0.10567 | 0.10458 |
+| 256 | 0.07393 | 0.07395 |
 
 ## Metrics and charts
 
@@ -119,12 +146,12 @@ For each image condition, mean/std/CV cover **all test-to-training distances** w
 
 The six Results charts show:
 
-1. **Dimensionality comparison:** mean distance and accuracy as irrelevant dimensions are added.
-2. **Distance concentration:** all-distance CV against feature count; lower CV indicates less relative distance variability.
-3. **Relative distance contrast:** mean per-query nearest/farthest contrast.
-4. **Classification performance:** held-out accuracy across representations. Error bars show population standard deviation across noise seeds, not confidence intervals.
-5. **Nearest-distance distributions:** one nearest training-reference distance per test query (pooled across noise seeds where applicable).
-6. **Synthetic theoretical validation:** empirical versus theoretical squared-distance CV.
+1. Mean distance and accuracy as irrelevant dimensions are added. [Dimensionality comparison](results/mnist/01-dimensionality-comparison.png)
+2. All-distance CV against feature count. Lower CV indicates less relative distance variability. [Distance concentration](results/mnist/02-distance-concentration.png)
+3. Mean per-query nearest/farthest contrast. [Relative distance contrast](results/mnist/03-relative-distance-contrast.png)
+4. Held-out accuracy across representations, with error bars showing population standard deviation across noise seeds. [Classification performance](results/mnist/04-classification-performance.png)
+5. Nearest training-reference distance for each test query, pooled across noise seeds where applicable. [Nearest-distance distributions](results/mnist/05-nearest-distance-distributions.png)
+6. Empirical versus theoretical squared-distance CV. [Synthetic theoretical validation](results/mnist/06-synthetic-theoretical-validation.png)
 
 For independent Uniform[0,1] coordinates, synthetic predictions are `E[D^2]=d/6`, `Var(D^2)=7d/180`, and `CV(D^2)=sqrt(7/(5d))`. Ordinary-distance CV is stored separately. Absolute distances from standardized and raw features have different scales and should not be interpreted as directly interchangeable.
 
