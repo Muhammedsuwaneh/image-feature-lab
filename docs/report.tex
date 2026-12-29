@@ -1,0 +1,400 @@
+\documentclass[conference]{IEEEtran}
+
+% packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+
+\graphicspath{{results/mnist/}{docs/}{../results/mnist/}}
+
+\begin{document}
+
+\title{\huge Investigating Distance Concentration in Image Feature Spaces and Its Effect on Nearest-Neighbor
+Classification}
+
+\author
+{
+    \IEEEauthorblockN{Muhammed Suwaneh}
+    \IEEEauthorblockA{
+        \large Department of Artificial Intelligence\\
+        \ BIL 537 Mathematics for Artificial Intelligence\\
+        \large Eskişehir Technical University\\
+        \large December 2026
+    }
+}
+
+\maketitle
+
+\begin{abstract}
+This study examines how increasing image-feature dimensionality affects distance concentration and Euclidean 5-nearest-neighbor (5-NN) classification. In a reproducible MNIST subset of 5,000 training and 1,000 test images, appending independent uniform noise increased dimensionality from 784 to 2,352, reducing distance coefficient of variation (CV) from 0.141913 to 0.040436 and accuracy from 94.30\% to 90.47\%. PCA with 32 components achieved 95.20\% subset accuracy. Synthetic experiments closely followed the theoretical decrease in squared-distance CV. FeatureLab also normalized the supplied handwritten 9 to 28 x 28 pixels and classified it as 9 with 5-NN.
+\end{abstract}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.75\columnwidth]{image-analysis-digit-9-binary.png}
+\caption{Binary display preview of the uploaded 9 after 28 x 28 normalization. Thresholding is for visualization; classification uses normalized grayscale pixels.}
+\label{fig:binary-upload-preview}
+\end{figure}
+
+\begin{IEEEkeywords}
+distance concentration, image features, MNIST, nearest-neighbor classification, dimensionality reduction
+\end{IEEEkeywords}
+
+\section{Introduction and Related Work}
+
+% Problem definition
+\subsection{Problem Definition}
+
+\noindent Distance-based methods play an important role in artificial intelligence, particularly in classification, clustering, and similarity search. Algorithms such as k-nearest-neighbor (k-NN) classify observations based on the labels of their nearest neighbors in the training set. Their effectiveness depends on meaningful distance relationships between the data points.
+
+\noindent However, as the dimensionality of a feature space increases, the distances between observations can become increasingly similar relative to their magnitude. This phenomenon, known as \textit{distance concentration},
+can reduce the distinction between nearby and distant observations. Consequently, it raises questions about the reliability of distance-based methods when applied to high-dimensional data. 
+
+\noindent This project investigates distance concentration in feature space images and its potential effect on nearest-neighbor classification.
+
+% Motivation
+\subsection{Motivation}
+
+\noindent Image data is commonly represented as numerical feature vectors, where each pixel contributes a dimension to the feature space. As the number of features increases, the geometric properties of the space may change, potentially affecting distance-based algorithms.
+
+\noindent Understanding these changes is important because increasing the number of features does not necessarily improve classification performance. In particular, the addition of irrelevant dimensions may influence distance measurements without introducing useful information about the data.
+
+\noindent Investigating this relationship provides a mathematical perspective on the challenges of high-dimensional data and helps to evaluate the behavior of nearest-neighbor classification under different characteristic conditions.
+
+% Research Question and Objective 
+\subsection{Research Question and Objective}
+The main research question of the project is: 
+\begin{quote} 
+How does increasing the dimensionality of image feature spaces, particularly through the addition of irrelevant features, affect distance concentration and k-nearest-neighbor classification performance?
+\end{quote}
+
+The main objective of the project is: 
+
+\begin{enumerate}
+    \item Examine the mathematical properties of Euclidean distance and distance concentration.
+    \item Investigate the relationship between dimensionality and distance variability using synthetic data.
+    \item Evaluate the effects of adding irrelevant features to image representations from the MNIST dataset. 
+    \item Examine the influence of standardization and PCA on distance distributions.
+    \item Investigate whether changes in distance relationships are associated with changes in k-NN classification performance 
+\end{enumerate}
+
+% Implementation Overview 
+\subsection{Implementation Overview}
+
+To support these investigations, a desktop application named \textbf{FeatureLab} is being developed using Python, PyQt6, and Qt Quick/QML. The application provides an environment for performing distance calculations, conducting experiments, evaluating k-NN classification, and visualizing the resulting measurements. 
+
+% Literature Review 
+\subsection{Literature Review}
+
+The challenges associated with high-dimensional data have been discussed in mathematical and computational research for several decades. Bellman introduced the concept of the curse of dimensionality, describing the difficulties that arise when mathematical problems involve an increasing number of variables \cite{bellman1961}. This concept provides the broader motivation for investigating how dimensionality affects
+distance-based algorithms.
+
+\vspace{0.1cm}
+
+Beyer et al. examined the meaningfulness of nearest-neighbor relationships in high-dimensional spaces \cite{beyer1999}. Their work investigated the conditions under which the distance to the nearest neighbor becomes less distinguishable from the distance to other points. This is particularly relevant to distance concentration, since the usefulness of nearest-neighbor methods depends on the ability to distinguish between nearby and distant observations.
+
+\vspace{0.1cm}
+
+Aggarwal et al. further investigated the behavior of distance metrics in high-dimensional spaces \cite{aggarwal2001}. Their research demonstrated that different distance measures can behave differently as dimensionality increases. In particular, the relative behavior of distances may change significantly in high-dimensional spaces. This highlights the importance of understanding the mathematical properties of distance measures when applying them to high-dimensional datasets.
+
+\vspace{0.1cm}
+
+Cover and Hart established the theoretical foundation of nearest-neighbor classification \cite{cover1967}. They analyzed the nearest-neighbor decision rule and its classification error in relation to the optimal Bayes classification error. Their work provides an important foundation for understanding why nearest-neighbor relationships are useful in classification problems.
+
+For image-based experiments, this project uses the MNIST handwritten-digit dataset by LeCun, Cortes, and Burges \cite{lecun1998}. The dataset consists of grayscale images of handwritten digits and provides a suitable basis for investigating image representations as numerical feature vectors.
+
+\vspace{0.1cm}
+
+Durrant and Kabán extended the analysis of nearest-neighbor meaningfulness by establishing a converse result to the conditions discussed by Beyer et al. \cite{durrant2009}. They showed that distance concentration is not inevitable in every high-dimensional setting. In particular, their
+analysis of linear latent variable models demonstrated that Euclidean distances may remain distinguishable when the number of relevant dimensions grows sufficiently with the overall dimensionality. This provides an important perspective for the present project, since the effect of
+adding irrelevant features depends on the relationship between dimensionality and useful information.
+
+\vspace{0.1cm}
+
+François, Wertz, and Verleysen investigated the concentration of distances and the behavior of alternative distance measures in high-dimensional spaces \cite{francois2007}. They demonstrated that distance concentration is an intrinsic property of distance distributions rather than merely an artifact of finite sample sizes. Their study also examined fractional distance measures and showed that they do not necessarily reduce concentration in every situation. This work supports the importance of examining distance behavior mathematically rather than assuming that alternative
+distance measures always provide better results.
+
+Building on these studies, this project investigates the relationship between dimensionality, distance concentration, and nearest-neighbor classification. In particular, it examines the effects of adding irrelevant features to image representations and evaluates whether standardization and principal component analysis influence distance behavior and classification performance.
+
+
+\section{Mathematical Foundation}
+\subsection{Feature Spaces and Dimensionality}
+
+In machine learning, data samples are commonly represented as numerical vectors in a multidimensional feature space. Each dimension corresponds to an individual feature describing an observation. For image data, each pixel can be treated as a separate feature. Therefore, the dimensionality of an image representation depends on its total number of pixels.
+
+A feature vector can be represented as:
+
+\begin{equation}
+\mathbf{x} = (x_1, x_2, \ldots, x_d) \in \mathbb{R}^{d},
+\end{equation}
+
+where $d$ represents the dimensionality of the feature space and $x_j$ denotes the value of the $j$-th feature.
+
+In this project, the MNIST handwritten-digit dataset is used for image-based experiments. Each image contains $28 \times 28$ grayscale pixels. When flattened into a one-dimensional vector, each image is represented by 784 features:
+
+\begin{equation}
+d = 28 \times 28 = 784
+\end{equation}
+
+The original 784-dimensional representation serves as the baseline for investigating the effects of increasing dimensionality through the addition of irrelevant features.
+
+Increasing dimensionality introduces additional coordinates into the feature space. Although these coordinates may provide useful information, they may also contain irrelevant or redundant information. Such features can influence distance calculations without necessarily improving the representation of the underlying data.
+
+\subsection{Euclidean Distance}
+
+An image can be represented as a feature vector $\mathbf{x}\in\mathbb{R}^d$, where $d$ is the number of features. For two feature vectors, Euclidean distance is defined as
+
+\begin{equation}
+D(\mathbf{x},\mathbf{y}) = \sqrt{\sum_{j=1}^{d}(x_j-y_j)^2}
+\end{equation}
+
+\subsection{Distance Concentration}
+
+To understand how dimensionality affects distances, consider two independent vectors whose coordinates follow a uniform distribution $U(0,1)$.
+
+Let the squared difference in one dimension be \\$Z_j=(X_j-Y_j)^2$. Its expected value and variance are 
+
+\begin{equation}
+    E[Z_j]=\frac{1}{6}
+    \qquad
+    Var(Z_j)=\frac{7}{180}
+\end{equation}
+
+Let the squared distance in one dimension be:
+
+\[
+  Z_j = (X_j-Y_j)^2
+\]
+
+Its expected value and variance are:
+
+\[
+E[Z_j]=\frac{1}{6}, \qquad
+\operatorname{Var}(Z_j)=\frac{7}{180}.
+\]
+
+Since the squared Euclidean distance is the sum of the independent coordinate contributions,
+
+\[
+D^2=\sum_{j=1}^{d}Z_j,
+\]
+
+Its expected value and variance are:
+
+\[
+E[D^2]=\sum_{j=1}^{d}E[Z_j]
+=\frac{d}{6},
+\]
+
+\[
+\operatorname{Var}(D^2)
+=\sum_{j=1}^{d}\operatorname{Var}(Z_j)
+=\frac{7d}{180}.
+\]
+
+The coefficient of variation measures relative variability. Therefore,
+
+\begin{equation}
+CV_{D^2}
+=\frac{\sqrt{Var(D^2)}}{E[D^2]}
+=\sqrt{\frac{7}{5d}}.
+\end{equation}
+
+This result shows that the relative variability of squared distances decreases as dimensionality increases. Consequently, distances become more similar, illustrating
+the phenomenon of distance concentration.
+
+This is important for k-nearest-neighbor classification, which relies on distance differences to identify similar samples.
+
+\subsection{Relevant to the Project}
+
+The theoretical result applies to independent uniform features. MNIST images, however, contain structured pixel values. Therefore, the experiments use synthetic data to examine the theoretical behavior and MNIST to investigate distance concentration in image feature spaces.
+
+\section{AI Connection and Experimental Method}
+
+\textbf{FeatureLab} studies whether feature dimensionality and preprocessing affect distance concentration and $k$-nearest-neighbor (k-NN) classification. TensorFlow/Keras MNIST provides 60,000 official training and 10,000 official test images of size $28\times28$, represented by 784 normalized pixels with labels 0--9. The full classifier baseline uses Euclidean, uniform 5-NN against all 60,0000 training images. It obtained 96.88\% accuracy (9,688/10,000) on the official test set.
+
+\vspace{0.1cm}
+
+The experiments use a reproducible stratified subset of 5,000 training and 1,000 test images, selected separately within the official partitions with seed 42. The controlled $k$-NN settings are $k=5$, the Euclidean metric, stable tie handling, and the same held-out subset in every condition. The varied factors are:
+
+\vspace{0.1cm}
+
+\begin{itemize}
+    \item \textbf{Irrelevant features:} 
+    Independent uniform noise from \(U[0,1)\) is appended to the original 784-pixel features. The resulting feature dimensions are 784, 1,024, 1,568, and 2,352, corresponding to 0, 240, 784, and 1,568 added noise features, respectively. Each condition is evaluated using random seeds 0, 1, and 2.  
+    \vspace{0.1cm}
+    \item \textbf{Preprocessing conditions:} Standardization and PCA are evaluated independently. Standardization uses scikit-learn's \texttt{StandardScaler}, fitted on the training data and applied to both training and test samples. PCA is applied directly to the original normalized pixel features using scikit-learn's randomized PCA implementation with 16 and 32 components (\texttt{random\_state=42}). Each PCA model is fitted only on the training data, and the fitted transformation is subsequently applied to the training and test samples.
+\end{itemize}
+
+\vspace{0.1cm}
+
+The synthetic validation generates 2,000 independent random vector pairs per dimension $d\in\{2,4,8,16,32,64,128,256\}$ using seed 42 and $\mathrm{Uniform}[0,1]^d$ coordinates. Euclidean distance CV is calculated for the MNIST experiments using the population standard deviation divided by the mean of the test-to-training distances. For the synthetic validation, both Euclidean and squared Euclidean distances are evaluated, with the squared-distance CV compared against the theoretical result. 
+
+For independent uniform coordinates, a mathematically meaningful assumption is
+
+\[
+\mathbb{E}[D^2]=\frac{d}{6},\qquad
+\operatorname{Var}(D^2)=\frac{7d}{180},\qquad
+\operatorname{CV}(D^2)=\sqrt{\frac{7}{5d}}.
+\]
+
+Thus, distance relative variability should decrease approximately as 
+$d^{-1/2}$ as dimensionality increases. This model assumes independence and ignores correlations and class structure in MNIST.
+
+\section{Results and Interpretation}
+
+The rerun of \texttt{run\_experiments.py} of the \textbf{FeatureLab} application produced the following MNIST subset results:
+
+\begin{table}[ht]
+   \centering
+   \small
+   \begin{tabular}{lrrr}
+    \toprule
+    Condition & Features & Euclidean Distance CV & $k$-NN accuracy \\ 
+    \midrule
+    Original pixels & 784 & 0.141913 & 94.30\% \\
+    Pixels plus noise & 1,024 & 0.100823 & 93.53\% \\
+    Pixels plus noise & 1,568 & 0.061995 & 92.10\% \\
+    Pixels plus noise & 2,352 & 0.040436 & 90.47\% \\
+    Standardized pixels & 784 & 0.445397 & 90.50\% \\
+    PCA 16 & 16 & 0.211533 & 94.00\% \\
+    PCA 32 & 32 & 0.177188 & 95.20\% \\
+\bottomrule
+    \end{tabular}
+    \end{table}
+
+The irrelevant-feature conditions confirm distance concentration: CV fell from 0.141913 to 0.040436 as dimensionality increased, while accuracy fell by 3.83 percentage points. PCA 32 achieved the highest subset accuracy, 95.20\%, outperforming the original-pixel baseline by 0.90 percentage points. Standardization increased CV and reduced accuracy relative to the original pixels.
+
+\vspace{0.1cm}
+
+The synthetic results matched the theoretical decrease $d^{-1/2}$. The empirical squared-distance CV decreased from 0.821688 at $d=2$ to 0.073932 at $d=256$, close to the theoretical values of 0.836660 and 0.073951, respectively. Figures~\ref{fig:dimensionality-comparison}--\ref{fig:synthetic-validation} show the six charts generated by the FeatureLab experiment run in a single-column vertical layout.
+
+\noindent The Image Analysis workflow was also exercised with the supplied $307\times308$ handwritten 9. FeatureLab normalized it to a centered $28\times28$ representation and the Euclidean 5-NN classifier predicted 9; four of the five nearest MNIST training samples were labeled 9 and one was labeled 4. Figure~\ref{fig:binary-upload-preview} is thresholded only for a clear binary display; the classifier uses the normalized grayscale feature vector.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{01-dimensionality-comparison.png}
+    \caption{Dimensionality and classification comparison.}
+    \label{fig:dimensionality-comparison}
+\end{figure}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{02-distance-concentration.png}
+    \caption{Distance CV as irrelevant features are added.}
+    \label{fig:distance-concentration}
+\end{figure}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{03-relative-distance-contrast.png}
+    \caption{Mean nearest-to-farthest relative contrast.}
+    \label{fig:relative-distance-contrast}
+\end{figure}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{04-classification-performance.png}
+    \caption{Held-out classification accuracy.}
+    \label{fig:classification-performance}
+\end{figure}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{05-nearest-distance-distributions.png}
+    \caption{Nearest training-reference distance distributions.}
+    \label{fig:nearest-distance-distributions}
+\end{figure}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\columnwidth]{06-synthetic-theoretical-validation.png}
+    \caption{Empirical and theoretical squared-distance CV.}
+    \label{fig:synthetic-validation}
+\end{figure}
+
+\clearpage
+\section{Discussion and Conclusion}
+
+The experiments support the proposed relationship between higher dimensionality and reduced relative variability in distances and show that concentrated distances can reduce k-NN accuracy when added dimensions are irrelevant. PCA 32 illustrates that unsupervised dimensionality reduction can remove noise and improve neighborhood classification, but the 96.88\% full-data baseline remains separate from the 94.30\% original-pixel subset result.
+
+\vspace{0.1cm}
+
+The main limitations are the fixed 5.000/1,000 subset, independent uniform coordinate assumption, three noise seeds, and the fact that Euclidean k-NN does not learn weights. The full baseline is a MNIST benchmark and should not be interpreted as guaranteed external-handwriting accuracy. 
+
+\section{References}
+
+\begin{thebibliography}{00}
+
+\bibitem{bellman1961}
+
+R. Bellman, \textit{Adaptive Control Processes: A Guided Tour}.
+Princeton, NJ, USA: Princeton University Press, 1961.
+[Online] Available: https://doi.org/10.1515/9781400874668
+
+\vspace{0.2cm}
+\bibitem{beyer1999}
+
+K. Beyer, J. Goldstein, R. Ramakrishnan, and U. Shaft, 
+```When is nearest neighbor meaningful?,''
+in \textit{Database Theory---ICDT'99}
+vol. 1540, Lecture Notes in Computer Science.
+Berlin, Germany: Springer, 1999, pp. 217--235.
+[Online] Available: https://doi.org/10.1007/3-540-49257-7\_15
+
+\vspace{0.2cm}
+\bibitem{lecun1998}
+
+Y. LeCun, C. Cortes, and C. J. C. Burges,
+``The MNIST database of handwritten digits.''
+[Online] Available: https://yann.lecun.com/exdb/mnist/
+
+\vspace{0.2cm}
+\bibitem{aggarwal2001}
+
+C. C. Aggarwal, A. Hinneburg, and D. A. Keim,
+``On the surprising behavior of distance metrics in high dimensional space,''
+in \textit{Dataase Theory---ICDT 2001},
+vol. 1973, Lecture Notes in Computer Science.
+Berlin, Germany: Springer, 2001, pp. 420--434.
+[Online] Available: https://link.springer.com/chapter/10.1007/3-540-44503-X_27
+
+\vspace{0.2cm}
+\bibitem{cover1967}
+
+T. M. Cover and P. E. Hart, ``Nearest neighbor pattern classification,''
+\textit{IEEE Transactions on Information Theory},
+vol. 13, no. 1, pp. 21--27, Jan. 1967.
+[Online] Available: https://ieeexplore.ieee.org/document/1053964/
+
+\vspace{0.2cm}
+\bibitem{francois2007}
+
+D. Fran\c{c}ois, V. Wertz, and M. Verleysen,
+``The concentration of fractional distances,''
+\textit{IEEE Transactions on Knowledge and Data Engineering},
+vol. 19, no. 7, pp. 873--886, Jul. 2007.
+doi: 10.1109/TKDE.2007.1037.
+
+\vspace{0.2cm}
+\bibitem{durrant2009}
+
+R. J. Durrant and A. Kab\'an,
+``When is nearest neighbour meaningful: A converse theorem
+and implications,''
+\textit{Journal of Complexity},
+vol. 25, no. 4, pp. 385--397, Aug. 2009.
+doi: 10.1016/j.jco.2009.02.011.
+
+\end{thebibliography}
+
+\section{Ethical Statement}
+
+While preparing the project, I did not take any action that could be considered plagiarism or academic misconduct.
+
+\section{AI Declaration}
+
+AI-assisted tools were used during the development of this project. OpenAI Codex and GitHub Copilot were used to assist with the user interface (UI) design and implementation of certain algorithms in the \textbf{FeatureLab} desktop application. GitHub was also used as part of the development workflow, including source-code management and project development.
+
+\vspace{0.2cm}
+
+The AI-assisted development outputs were reviewed, tested, and modified as necessary to ensure that the application behaved as intended. 
+\end{document}
